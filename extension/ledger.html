@@ -1,16 +1,14 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Application Ledger</title>
-<style>
-body {font: 1rem/1.5 "Segoe UI", sans-serif; color:#172f35; background:#f5f7f6; max-width:52rem; margin:auto; padding:2rem}
-article {background:white; padding:1.2rem; border:1px solid #c5d1cc; margin:1rem 0; border-radius:.5rem}
-label {display:inline-grid; margin:0 .75rem .75rem 0}
-input,button {font:inherit; padding:.35rem}
-button {background:#16554d;color:white;border:0;border-radius:.25rem;padding:.45rem 1rem}
-</style>
-<h1>Application Ledger</h1><p id="state" role="status"></p><main></main>
-<template><article><h2></h2><p class="date"></p><form>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application Ledger</title><link rel="stylesheet" href="ledger.css"></head><body>
+<header><h1>Application Ledger</h1><a href="mobile/index.html">Add a shared update</a></header>
+<details><summary>Connect or import</summary><section>
+<button id="gmail">Connect or sync Gmail</button> <button id="pause" hidden>Pause automatic sync</button>
+<label>LinkedIn Job Applications CSV or mobile update files<input id="files" type="file" accept=".csv,.json" multiple></label>
+</section></details>
+<p id="notice" role="status"></p><section id="queue" hidden><h2>Needs review</h2><div></div></section>
+<label>Find an application<input type="search" id="search" placeholder="Company, role or source"></label>
+<p id="state" role="status"></p><main></main>
+<template><article><h2></h2><p class="date"></p><p class="source"></p><form>
 <label>Company<input name="company"></label><label>Position<input name="role"></label>
-<ul></ul><label>Add a response<input name="response"></label><button>Save</button><span role="status"></span>
+<ul></ul><label>Add a response<input name="response"></label><button>Save</button> <span role="status"></span>
 </form></article></template>
-<script src="ledger.js"></script></html>
+<script src="events.js"></script><script src="gmail.js"></script><script src="board.js"></script><script src="ledger.js"></script></body></html>
