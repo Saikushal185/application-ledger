@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Application Ledger",
+  "version": "0.1.0",
+  "description": "Save supported Google Forms job and referral submissions locally.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "Open Application Ledger"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://docs.google.com/forms/*"
+      ],
+      "js": [
+        "rules.js",
+        "capture.js"
+      ]
+    }
+  ]
+}
