@@ -4,6 +4,11 @@ function classifyForm(title) {
   return null;
 }
 
+function jobDetails(title) {
+  const match = title.match(/^(?:job application|internship application|hiring|employee referral|referral)\s*[:–-]\s*(.+?)\s+at\s+(.+)$/i);
+  return {role: match?.[1]?.trim() || "", company: match?.[2]?.trim() || ""};
+}
+
 function formIdentity(path) {
   return path.match(/^\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?([^/]+)\/(?:viewform|formResponse)\/?$/)?.[1];
 }

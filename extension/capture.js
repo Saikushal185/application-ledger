@@ -19,7 +19,7 @@
   if (!existing[storageKey]) {
     const date = new Date().toISOString();
     await chrome.storage.local.set({[storageKey]: {
-      title: pending.title, stage: pending.stage, company: "", role: "",
+      title: pending.title, stage: pending.stage, ...jobDetails(pending.title),
       recorded: date, applied: pending.stage === "Applied" ? date : "",
       source: "Google Forms", responses: []
     }});
