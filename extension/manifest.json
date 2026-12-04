@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Application Ledger",
-  "version": "0.1.0",
-  "description": "Save supported Google Forms job and referral submissions locally.",
+  "version": "0.2.0",
+  "description": "Track job applications, referrals and responses across channels.",
   "permissions": [
     "storage"
   ],
@@ -20,6 +20,15 @@
       "js": [
         "rules.js",
         "capture.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://jobs.lever.co/*",
+        "https://jobs.eu.lever.co/*"
+      ],
+      "js": [
+        "lever.js"
       ]
     }
   ]
