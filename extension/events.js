@@ -22,12 +22,14 @@ function decideEvent(entries, event) {
     // Company and role can be identical on separate requisitions.
     return {review:true};
   }
+  if (event.source === "Gmail" && !event.req && (!event.role || !event.company)) return {review:true};
   if (candidates.length || event.kind === "Response" || (!event.req && !event.company && !event.role && event.source === "Gmail")) return {review: true};
   return {};
 }
 function incorporate(previous, event) {
   const row = structuredClone(previous || {title:event.title, stage:event.kind, company:"", role:"",
     recorded:event.date || event.observed, applied:"", source:event.source, responses:[]});
+  if (previous?.stage === "Referral requested" && !previous.events) row.referred ||= previous.recorded;
   row.company ||= event.company || "";
   row.role ||= event.role || "";
   row.events = [...(row.events || []), event.id];
@@ -37,7 +39,8 @@ function incorporate(previous, event) {
   if (event.discovery) row.discovery = event.discovery;
   if (event.kind === "Applied") {
     row.stage = "Applied";
-    if (event.date && (!row.applied || event.date < row.applied)) row.applied = event.date;
+    if (event.receipt) row.received ||= event.date;
+    else if (event.date && (!row.applied || event.date < row.applied)) row.applied = event.date;
   }
   if (event.kind === "Referral requested" && event.date) row.referred = row.referred && row.referred < event.date ? row.referred : event.date;
   if (event.note) row.responses.push({date:event.date, text:event.note});
@@ -47,6 +50,12 @@ async function ingest(event, choice) {
   return navigator.locks.request("ledger-write", async () => {
     const data = await chrome.storage.local.get(null);
     const pending = "review." + event.id;
+    if (data["ignored."+event.id]) return "duplicate";
+    if (choice === "dismiss") {
+      await chrome.storage.local.set({["ignored."+event.id]:true});
+      await chrome.storage.local.remove(pending);
+      return "dismissed";
+    }
     const decision = decideEvent(data,event);
     if (decision.duplicate) {
       if (data[pending]) await chrome.storage.local.remove(pending);

@@ -17,6 +17,7 @@ function showReview(data,rows) {
     add(select,"option","Choose an application").value="";
     for (const [key,row] of rows) add(select,"option",[row.company,row.role || row.title,displayDate(row.recorded)].filter(Boolean).join(" · ")).value=key;
     add(select,"option","Create a separate record").value="new";
+    add(select,"option","Ignore this update").value="dismiss";
     const button=add(card,"button","Confirm match");
     button.onclick=async()=>{
       if (!select.value) return;
@@ -44,6 +45,7 @@ async function loadLedger() {
     const dates=[row.stage];
     if (row.referred || row.stage==="Referral requested") dates.push("Referral · "+displayDate(row.referred || (row.events ? "" : row.recorded)));
     if (row.applied || row.stage==="Applied") dates.push("Applied · "+displayDate(row.applied));
+    if (row.received) dates.push("Receipt · "+displayDate(row.received));
     card.querySelector(".date").textContent=dates.join("   ");
     card.querySelector(".source").textContent=(row.sources || [row.source]).join(" · ")+(row.discovery ? " · Found via "+row.discovery : "");
     const form=card.querySelector("form");

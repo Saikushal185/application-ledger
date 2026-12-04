@@ -1,4 +1,20 @@
+const shellCache="ledger-mobile-v1";
+self.addEventListener("install",event=>{
+  event.waitUntil(caches.open(shellCache).then(cache=>cache.addAll(["./","./index.html","./share.js","./share.css","./manifest.webmanifest","./icon-192.png","./icon-512.png"])));
+});
 self.addEventListener("fetch",event=>{
+  if(event.request.method==="GET" && event.request.url.startsWith(self.registration.scope)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(shellCache);
+      try {return await fetch(event.request);}
+      catch(error){
+        const saved=await cache.match(event.request.mode==="navigate" ? new URL("./",self.registration.scope).href : event.request.url);
+        if(saved) return saved;
+        throw error;
+      }
+    })());
+    return;
+  }
   const receive = new URL("receive",self.registration.scope).href;
   if (event.request.url !== receive || event.request.method !== "POST") return;
   event.respondWith((async()=>{

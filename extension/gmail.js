@@ -18,7 +18,7 @@ function mailEvent(message, account, knownThread = false) {
   const date = new Date(Number(message.internalDate)).toISOString();
   return {id:"gmail/"+account+"/"+message.id,thread:account+"/"+message.threadId,title:subject,source:"Gmail",
     req:lever ? "lever/"+lever[1]+"/"+lever[2] : linkedin ? "linkedin/"+linkedin[1] : "",kind,company:details?.[2] || lever?.[1] || receiptCompany?.[1] || "",role:details?.[1] || "",
-    observed:date,date, note:sent ? "" : subject};
+    observed:date,date, receipt:!sent && kind==="Applied", note:sent ? "" : subject};
 }
 
 async function syncGmail(interactive) {
