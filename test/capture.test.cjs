@@ -14,7 +14,7 @@ function browser(title) {
       crypto, console, location: {pathname: "/forms/d/e/" + formId + "/" + page},
       document: {title, querySelector: selector => selector === ".vHW8K" ? hasPanel : hasForm},
       sessionStorage: {getItem: k => pending.get(k), setItem: (k,v) => pending.set(k,v), removeItem: k => pending.delete(k)},
-      chrome: {runtime:{sendMessage: async ({event}) => {rows[event.id] = require("../extension/events.js").incorporate(null,event); return {result:"saved"};}}}
+      chrome: {runtime:{sendMessage: async ({event}) => {if (!event) return null;rows[event.id] = require("../extension/events.js").incorporate(null,event); return {result:"saved"};}}}
     });
   }
   return {rows, visit};

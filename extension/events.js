@@ -3,16 +3,25 @@ function decideEvent(entries, event) {
   const rows = Object.entries(entries).filter(([key]) => key.startsWith("application."));
   const seen = rows.find(([,row]) => row.events?.includes(event.id));
   if (seen) return {duplicate: true};
+  const exact = rows.filter(([,row]) => event.req && row.refs?.includes(event.req));
+  if (exact.length === 1) return {key:exact[0][0]};
+  if (exact.length > 1) return {review:true};
   const candidates = rows.filter(([, row]) => {
     const sameReq = event.req && row.refs?.includes(event.req);
     const sameThread = event.thread && row.threads?.includes(event.thread);
     const company = normalized(row.company), role = normalized(row.role);
     if (company && event.company && company !== normalized(event.company)) return false;
     if (role && event.role && role !== normalized(event.role)) return false;
-    if (event.req && row.refs?.length && !sameReq) return false;
+    if (event.req && row.refs?.some(ref=>ref.split("/")[0] === event.req.split("/")[0]) && !sameReq) return false;
     return sameReq || sameThread || (company && role && company === normalized(event.company) && role === normalized(event.role));
   });
-  if (candidates.length === 1) return {key: candidates[0][0]};
+  if (candidates.length === 1) {
+    const [key,row] = candidates[0];
+    if (event.thread && row.threads?.includes(event.thread)) return {key};
+    if (row.stage === "Referral requested" || event.kind === "Referral requested") return {key};
+    // Company and role can be identical on separate requisitions.
+    return {review:true};
+  }
   if (candidates.length || event.kind === "Response" || (!event.req && !event.company && !event.role && event.source === "Gmail")) return {review: true};
   return {};
 }
@@ -44,6 +53,7 @@ async function ingest(event, choice) {
       return "duplicate";
     }
     if (decision.review && !choice) {
+      if (data[pending]) return "duplicate";
       await chrome.storage.local.set({[pending]:event});
       return "review";
     }

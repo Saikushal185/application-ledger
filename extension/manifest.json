@@ -6,7 +6,8 @@
   "permissions": [
     "storage",
     "identity",
-    "alarms"
+    "alarms",
+    "scripting"
   ],
   "action": {
     "default_title": "Open Application Ledger"
@@ -36,5 +37,8 @@
   ],
   "host_permissions": [
     "https://gmail.googleapis.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ]
 }

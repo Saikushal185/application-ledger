@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const extension = location.protocol === "chrome-extension:";
 const draftId = new URLSearchParams(location.search).get("draft");
-const eventId = "share/"+(draftId || crypto.randomUUID());
+let eventId = "share/"+(draftId || crypto.randomUUID());
 function infer() {
   const text = $("message").value;
   const match = text.match(/(?:applying for|applied for|referral for|interview for)\s+(.+?)\s+at\s+([^\n.!?]+)/i);
@@ -18,6 +18,7 @@ $("message").addEventListener("change",infer);
 $("image").onchange=()=>preview($("image").files[0]);
 async function init() {
   if (extension) return;
+  $("outbox").hidden=false;
   await navigator.serviceWorker.register("./sw.js");
   if (!draftId) return;
   const cache = await caches.open("ledger-shares");
@@ -27,6 +28,14 @@ async function init() {
   if (image) preview(await image.blob());
   infer();
 }
+$("outbox").onclick=()=>{
+  const events=Object.values(JSON.parse(localStorage.getItem("ledger.outbox") || "{}"));
+  if (!events.length) { $("status").textContent="No saved updates yet.";return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({ledgerShare:2,events})],{type:"application/json"}));
+  a.download="ledger-updates.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
 init().catch(e=>$("status").textContent=e.message);
 document.querySelector("form").onsubmit=async e=>{
   e.preventDefault();
@@ -40,15 +49,21 @@ document.querySelector("form").onsubmit=async e=>{
       if (!ack?.result) throw Error(ack?.error || "Could not save update");
       $("status").textContent=ack.result==="review" ? "Saved for review in the ledger." : "Saved to ledger.";
     } else {
-      const blob=new Blob([JSON.stringify({ledgerShare:1,event:value})],{type:"application/json"});
-      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="ledger-update-"+eventId.slice(6)+".json";a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-      $("status").textContent="Import the downloaded update into your desktop ledger.";
+      const saved = JSON.parse(localStorage.getItem("ledger.outbox") || "{}");
+      saved[value.id] = value;
+      localStorage.setItem("ledger.outbox",JSON.stringify(saved));
+      $("status").textContent="Saved on this device. Export saved updates together when ready.";
       if (draftId) {
         const cache=await caches.open("ledger-shares"), key=new URL("draft/"+draftId,location.href).href;
         await Promise.all([cache.delete(key),cache.delete(key+"/image")]);
       }
     }
-    document.querySelector("button").disabled=true;
+    if (extension) document.querySelector("button").disabled=true;
+    else {
+      history.replaceState(null,"","./");
+      eventId="share/"+crypto.randomUUID();
+      document.querySelector("form").reset();
+      $("preview").hidden=true;
+    }
   } catch(err) { $("status").textContent=err.message; }
 };

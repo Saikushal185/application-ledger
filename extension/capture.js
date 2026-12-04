@@ -5,8 +5,10 @@
   const responseForm = document.querySelector('form[action*="/formResponse"]');
   if (responseForm) {
     const title = document.title.replace(/\s*[-–]\s*Google Forms\s*$/i, "").trim();
-    const stage = classifyForm(title);
-    if (stage && !sessionStorage.getItem(key)) sessionStorage.setItem(key, JSON.stringify({title,stage,id:crypto.randomUUID()}));
+    if (sessionStorage.getItem(key)) return;
+    const context = await chrome.runtime.sendMessage({type:"getFormContext",form});
+    const stage = classifyForm(title) || (context?.req ? "Applied" : null);
+    if (stage) sessionStorage.setItem(key, JSON.stringify({title,stage,context,id:crypto.randomUUID()}));
     return;
   }
   if (!isConfirmation(location.pathname,false,!!document.querySelector(".vHW8K"))) return;
@@ -14,7 +16,7 @@
   if (!pending) return;
   const date = new Date().toISOString();
   const ack = await chrome.runtime.sendMessage({type:"capture",event:{
-    ...jobDetails(pending.title),id:pending.id,title:pending.title,kind:pending.stage,date,observed:date,source:"Google Forms"
+    ...jobDetails(pending.title),...(pending.context || {}),id:pending.id,title:pending.title,kind:pending.stage,date,observed:date,source:"Google Forms"
   }});
   if (ack?.result) sessionStorage.removeItem(key);
 })().catch(error => console.error("Could not capture form",error));

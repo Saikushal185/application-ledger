@@ -92,7 +92,13 @@ $("files").onchange=async e=>{
   try {
     for(const file of input.files){
       const text=await file.text();
-      const events=file.name.toLowerCase().endsWith(".csv") ? boardEvents(text) : [readShare(JSON.parse(text))];
+      let events;
+      if (file.name.toLowerCase().endsWith(".csv")) events=boardEvents(text);
+      else {
+        const packet=JSON.parse(text);
+        events=packet.ledgerShare===2 && Array.isArray(packet.events)
+          ? packet.events.map(event=>readShare({ledgerShare:1,event})) : [readShare(packet)];
+      }
       for(const event of events) if(await ingest(event)!=="duplicate") count++;
     }
     $("notice").textContent=count+" new updates processed.";
@@ -117,3 +123,16 @@ $("pause").onclick=async()=>{
 };
 $("search").oninput=loadLedger;
 loadLedger().catch(error=>$("notice").textContent=error.message);
+$("host").onsubmit=async event=>{
+  event.preventDefault();
+  try {
+    const url=new URL(event.target.querySelector("input").value);
+    if(url.protocol!=="https:") throw Error("Enter an HTTPS careers site.");
+    const origin=url.origin+"/*";
+    if(!await chrome.permissions.request({origins:[origin]})) throw Error("Site access was declined.");
+    const id="company-"+url.hostname;
+    const current=await chrome.scripting.getRegisteredContentScripts({ids:[id]});
+    if(!current.length) await chrome.scripting.registerContentScripts([{id,matches:[origin],js:["company.js"]}]);
+    $("notice").textContent="Enabled for "+url.hostname+". Reload open job pages there.";
+  } catch(error){$("notice").textContent=error.message;}
+};
