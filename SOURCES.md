@@ -11,3 +11,11 @@ The multi-channel workflow, referral distinction and preference for automatic ca
 | [LinkedIn Job Tracker documentation](https://www.linkedin.com/help/linkedin/answer/a8684146) | Native submissions and external redirects expose different evidence. | Roadmap reference. Review platform access terms and supported integration paths before implementing a connector. |
 
 Public visibility alone does not supply a general software reuse license. See [GitHub's licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). No public release license has been selected for this original repository.
+
+## Implementation references
+
+- Lever's posting IDs, site names and hosted application URLs informed the portal adapter. A read-only check on a public Zoox listing confirmed the form heading and confirmation wording. A direct visit to the confirmation URL also displayed success, so the adapter requires a preceding form submission. [Lever Postings API](https://github.com/lever/postings-api)
+- LinkedIn documents the Job Applications fields in its member archive. The importer reads a user-supplied export. [LinkedIn data categories](https://www.linkedin.com/help/linkedin/answer/a1339364/down-your-account-data)
+- The Gmail connector uses the documented message list, pagination and read-only OAuth scope. Chrome Identity manages access tokens. [Gmail message list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) · [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes) · [Chrome Identity](https://developer.chrome.com/docs/extensions/reference/api/identity)
+- The mobile implementation follows the published multipart web share target contract. The service worker, preview, icons and local outbox were written for this project. [Chrome web share target guidance](https://developer.chrome.com/codelabs/project-fugu)
+- Playwright Chromium is an optional development tool for the browser checks. The shipped extension and mobile capture files have no bundled third-party code, fonts or artwork. [Playwright](https://github.com/microsoft/playwright)
