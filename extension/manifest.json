@@ -4,7 +4,9 @@
   "version": "0.2.0",
   "description": "Track job applications, referrals and responses across channels.",
   "permissions": [
-    "storage"
+    "storage",
+    "identity",
+    "alarms"
   ],
   "action": {
     "default_title": "Open Application Ledger"
@@ -31,5 +33,8 @@
         "lever.js"
       ]
     }
+  ],
+  "host_permissions": [
+    "https://gmail.googleapis.com/*"
   ]
 }
